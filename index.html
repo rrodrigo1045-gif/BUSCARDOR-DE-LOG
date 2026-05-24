@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Finnet LOG Explorer | Buscador Dinâmico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        :root {
+            --bg-gradient-start: #f4f7fc;
+            --bg-gradient-end: #e9eef3;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-primary: #1a2634;
+            --text-secondary: #2c3e44;
+            --accent: #0066cc;
+            --accent-hover: #004b99;
+            --border-light: #dce5ec;
+            --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.08);
+            --header-bg: #ffffffcc;
+            --btn-toolbar: #f0f2f5;
+            --input-bg: #ffffff;
+            --code-bg: #f8fafd;
+        }
+
+        body.dark {
+            --bg-gradient-start: #0f1724;
+            --bg-gradient-end: #111827;
+            --card-bg: #1e293be6;
+            --text-primary: #eef2ff;
+            --text-secondary: #cbd5e6;
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --border-light: #334155;
+            --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.4);
+            --header-bg: #0f172acc;
+            --btn-toolbar: #1e293b;
+            --input-bg: #0f172a;
+            --code-bg: #0a0f1c;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            min-height: 100vh;
+            color: var(--text-primary);
+            backdrop-filter: blur(2px);
+            padding: 0 1rem;
+        }
+
+        /* glass header */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            margin: 1.5rem auto 2rem auto;
+            max-width: 1300px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .logo {
+            height: 48px;
+            width: auto;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .header-menu {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .header-menu li a {
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: 0.2s;
+        }
+
+        .header-menu li a:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        #btn-tema {
+            background: var(--btn-toolbar);
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0.4rem 0.8rem;
+            border-radius: 2rem;
+            box-shadow: var(--shadow-sm);
+            color: var(--text-primary);
+            transition: 0.2s;
+        }
+
+        #btn-tema:hover {
+            transform: scale(1.05);
+            background: var(--accent);
+            color: white;
+        }
+
+        /* main container */
+        .main-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        /* card moderna */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 1.8rem 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .form-group {
+            margin-bottom: 1.6rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            margin-bottom: 0.4rem;
+            display: block;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 1.2rem;
+            font-size: 1rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.3);
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            box-shadow: var(--shadow-sm);
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .info-badge {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 1.2rem;
+            margin-top: 1.2rem;
+            font-size: 0.8rem;
+            border-left: 4px solid var(--accent);
+            color: var(--text-secondary);
+        }
+
+        .log-viewer {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 480px;
+        }
+
+        .viewer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 0.8rem;
+        }
+
+        .viewer-header h3 {
+            font-weight: 700;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .status-tag {
+            font-size: 0.7rem;
+            background: var(--accent);
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            color: white;
+        }
+
+        iframe {
+            width: 100%;
+            height: 500px;
+            border-radius: 1.2rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border-light);
+            transition: all 0.2s;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            background: var(--code-bg);
+            border-radius: 1.2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            gap: 1rem;
+        }
+
+        .loader-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-weight: bold;
+            color: white;
+            font-size: 1.2rem;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .flex-btns {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+        .sec-btn {
+            background: var(--btn-toolbar);
+            color: var(--text-primary);
+            box-shadow: none;
+            width: auto;
+            padding: 0.6rem 1.2rem;
+        }
+        .sec-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+
+        .result-urls {
+            font-family: monospace;
+            font-size: 0.7rem;
+            background: var(--code-bg);
+            padding: 0.6rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            word-break: break-all;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="loader-overlay" id="loaderOverlay">
+    <div class="spinner"></div>
+    <span>Carregando logs nos servidores...</span>
+</div>
+
+<header class="header">
+    <img class="logo"
+        src="https://i0.wp.com/finnet.com.br/wp-content/uploads/2021/09/logo_degradepng-01-3.png?fit=1024%2C255&ssl=1"
+        alt="Logo Finnet">
+    <ul class="header-menu">
+        <li><a href="#">Tratativas</a></li>
+        <li><a href="#" style="background: var(--accent); color:white;">Log</a></li>
+        <button id="btn-tema" title="Alternar Tema">🌙</button>
+    </ul>
+</header>
+
+<div class="main-container">
+    <!-- Painel de busca -->
+    <div class="card">
+        <h2 style="margin-bottom: 1rem; font-weight: 700;">🔍 Buscador de Logs</h2>
+        <p style="margin-bottom: 1.2rem; font-size:0.9rem; opacity:0.8;">Consulte logs nos servidores fntaws00[1-5] com visualização integrada</p>
+        
+        <div class="form-group">
+            <label>📅 Data</label>
+            <input type="date" id="data" placeholder="Selecione a data">
+        </div>
+
+        <div class="form-group">
+            <label>📄 Arquivo (ex: aplicacao.log)</label>
+            <input type="text" id="arquivo" placeholder="Nome do arquivo...">
+        </div>
+
+        <div class="form-group">
+            <label>🆔 CorrelationId</label>
+            <input type="text" id="correlation" placeholder="Correlation ID...">
+        </div>
+
+        <button id="btnBuscarPrincipal">🚀 Buscar Logs</button>
+        
+        <div class="flex-btns">
+            <button id="recarregarFrame" class="sec-btn">🔄 Recarregar visualização</button>
+            <button id="limparBusca" class="sec-btn">🗑️ Limpar</button>
+        </div>
+
+        <div class="info-badge">
+            💡 Dica: Preencha <strong>Arquivo</strong> ou <strong>CorrelationId</strong>. A busca abre os 5 servidores simultaneamente em um <strong>único visualizador</strong> com guias virtuais (via iframe dinâmico). Navegue entre servidores pelos botões abaixo.
+        </div>
+    </div>
+
+    <!-- Visualizador dinâmico unificado -->
+    <div class="log-viewer">
+        <div class="viewer-header">
+            <h3>📡 Visualizador de Logs <span class="status-tag" id="activeServerTag">Nenhum</span></h3>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" id="serverButtonsContainer">
+                <!-- botoes servidores injetados via js -->
+            </div>
+        </div>
+        <div id="iframeWrapper">
+            <div id="emptyState" class="empty-state">
+                <span style="font-size: 3rem;">📂</span>
+                <p>Nenhum log carregado ainda.<br>Realize uma busca para visualizar os logs dos servidores.</p>
+                <small>Os resultados dos 5 servidores estarão disponíveis por abas virtuais.</small>
+            </div>
+            <iframe id="logIframe" style="display: none;" title="Logs dos servidores" sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-modals"></iframe>
+        </div>
+        <div class="result-urls" id="urlListContainer">
+            <!-- exibe as últimas URLs geradas -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Estado da aplicação ---
+    let currentServersData = [];     // array com objetos { serverName, url, loaded }
+    let activeServerIndex = -1;      // qual servidor está visível no momento
+    let lastSearchParams = { dataFinal: '', arquivo: '', correlation: '' };
+    let isFirstFetch = true;
+
+    const loader = document.getElementById('loaderOverlay');
+    const iframe = document.getElementById('logIframe');
+    const emptyStateDiv = document.getElementById('emptyState');
+    const serverButtonsDiv = document.getElementById('serverButtonsContainer');
+    const activeServerTag = document.getElementById('activeServerTag');
+    const urlListContainer = document.getElementById('urlListContainer');
+
+    // elementos do formulário
+    const dataInput = document.getElementById('data');
+    const arquivoInput = document.getElementById('arquivo');
+    const correlationInput = document.getElementById('correlation');
+    const buscarBtn = document.getElementById('btnBuscarPrincipal');
+    const recarregarBtn = document.getElementById('recarregarFrame');
+    const limparBtn = document.getElementById('limparBusca');
+
+    // helpers de formatação
+    function formatarDataParaURL(dataISO) {
+        if (!dataISO) return null;
+        const partes = dataISO.split("-");
+        if (partes.length !== 3) return null;
+        const [ano, mes, dia] = partes;
+        return encodeURIComponent(`${dia}/${mes}/${ano}`);
+    }
+
+    function obterDataAtualFormatada() {
+        const hoje = new Date();
+        const dia = String(hoje.getDate()).padStart(2, '0');
+        const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+        const ano = hoje.getFullYear();
+        return encodeURIComponent(`${dia}/${mes}/${ano}`);
+    }
+
+    // gera URLs para os 5 servidores
+    function gerarURLsServidores(dataFinal, arquivo, correlation) {
+        const servers = [];
+        for (let i = 1; i <= 5; i++) {
+            const servidor = `fntaws00${i}`;
+            let url = `http://${servidor}fmapi.finnet.corp/log/check_log.php?data=${dataFinal}&arquivo=${encodeURIComponent(arquivo)}&correlationId=${encodeURIComponent(correlation)}`;
+            servers.push({
+                serverName: `fntaws00${i}`,
+                url: url,
+                loaded: false
+            });
+        }
+        return servers;
+    }
+
+    // Atualiza interface dos botões dos servidores
+    function renderServerTabs() {
+        if (!serverButtonsDiv) return;
+        if (currentServersData.length === 0) {
+            serverButtonsDiv.innerHTML = '<span style="font-size:0.75rem;">Nenhum servidor ativo</span>';
+            return;
+        }
+        const buttonsHtml = currentServersData.map((server, idx) => {
+            const isActive = (activeServerIndex === idx);
+            return `<button class="sec-btn server-tab-btn" data-index="${idx}" style="background: ${isActive ? 'var(--accent)' : 'var(--btn-toolbar)'}; color: ${isActive ? 'white' : 'var(--text-primary)'};">${server.serverName}</button>`;
+        }).join('');
+        serverButtonsDiv.innerHTML = buttonsHtml;
+
+        // adicionar eventos nos botoes
+        document.querySelectorAll('.server-tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-index'), 10);
+                if (!isNaN(idx) && currentServersData[idx]) {
+                    switchToServer(idx);
+                }
+            });
+        });
+
+        if (activeServerIndex >= 0 && currentServersData[activeServerIndex]) {
+            activeServerTag.innerText = currentServersData[activeServerIndex].serverName;
+        } else if (currentServersData.length > 0 && activeServerIndex === -1) {
+            // fallback: ativa o primeiro
+            switchToServer(0);
+        } else if (currentServersData.length === 0) {
+            activeServerTag.innerText = "Nenhum";
+        }
+    }
+
+    // trocar servidor ativo e carregar iframe
+    function switchToServer(index) {
+        if (!currentServersData[index]) return;
+        activeServerIndex = index;
+        const server = currentServersData[index];
+        activeServerTag.innerText = server.serverName;
+
+        // mostra iframe e esconde empty state
+        iframe.style.display = 'block';
+        emptyStateDiv.style.display = 'none';
+
+        // se a url já foi carregada previamente podemos apenas recarregar ou setar src de novo
+        // mas para garantir que exibe o conteúdo correto (pode ter sido alterado pelo backend)
+        iframe.src = server.url;
+        server.loaded = true;
+        renderServerTabs(); // atualiza estilo dos botões
+    }
+
+    // função principal de busca
+    async function executarBusca() {
+        let dataRaw = dataInput.value;
+        let arquivo = arquivoInput.value.trim();
+        let correlation = correlationInput.value.trim();
+
+        if (!arquivo && !correlation) {
+            alert("❌ Preencha ao menos Arquivo OU CorrelationId para realizar a busca.");
+            return;
+        }
+
+        let dataFinal;
+        if (dataRaw) {
+            dataFinal = formatarDataParaURL(dataRaw);
+            if (!dataFinal) {
+                alert("Data inválida. Use o formato correto.");
+                return;
+            }
+        } else {
+            dataFinal = obterDataAtualFormatada();
+        }
+
+        // guarda últimos parâmetros
+        lastSearchParams = { dataFinal, arquivo, correlation };
+
+        // mostrar loader
+        loader.style.display = 'flex';
+
+        // Gerar novas URLs
+        const newServersData = gerarURLsServidores(dataFinal, arquivo, correlation);
+        currentServersData = newServersData;
+        activeServerIndex = -1;
+
+        // reset visual
+        iframe.style.display = 'none';
+        emptyStateDiv.style.display = 'flex';
+        iframe.src = 'about:blank';
+
+        // Atualiza lista de URLs (debug)
+        const urlListHtml = currentServersData.map(s => `🔗 ${s.serverName}: ${s.url.substring(0, 80)}...`).join('<br>');
+        urlListContainer.innerHTML = `<strong>📋 Últimas URLs geradas (${new Date().toLocaleTimeString()}):</strong><br>${urlListHtml}`;
+
+        // Aguardar um pequeno delay para simular e garantir que o iframe não será bloqueado por popup
+        // mas como NÃO usamos window.open, não há popup. Iremos pré-carregar o primeiro servidor após 200ms
+        // e também salvar no array. Melhor: carregar o primeiro servidor automaticamente.
+        setTimeout(() => {
+            if (currentServersData.length > 0) {
+                // ativa primeiro servidor e carrega o iframe
+                switchToServer(0);
+            }
+            loader.style.display = 'none';
+        }, 300);
+    }
+
+    // Recarregar o frame atual com a mesma url (útil caso precise atualizar conteúdo)
+    function recarregarFrameAtual() {
+        if (activeServerIndex >= 0 && currentServersData[activeServerIndex]) {
+            const currentUrl = currentServersData[activeServerIndex].url;
+            iframe.src = currentUrl;
+            // pequeno feedback
+            const tag = activeServerTag;
+            tag.style.opacity = '0.6';
+            setTimeout(() => { tag.style.opacity = '1'; }, 300);
+        } else {
+            alert("Nenhum log carregado no momento. Faça uma busca primeiro.");
+        }
+    }
+
+    // Limpar formulário e resetar visualização
+    function limparBuscaCompleta() {
+        dataInput.value = '';
+        arquivoInput.value = '';
+        correlationInput.value = '';
+        currentServersData = [];
+        activeServerIndex = -1;
+        iframe.style.display = 'none';
+        emptyStateDiv.style.display = 'flex';
+        iframe.src = 'about:blank';
+        serverButtonsDiv.innerHTML = '';
+        activeServerTag.innerText = 'Nenhum';
+        urlListContainer.innerHTML = '<strong>📋 Nenhuma busca realizada ainda.</strong>';
+        // reset last search params
+        lastSearchParams = { dataFinal: '', arquivo: '', correlation: '' };
+    }
+
+    // Eventos e inicialização
+    buscarBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        executarBusca();
+    });
+
+    recarregarBtn.addEventListener('click', () => {
+        recarregarFrameAtual();
+    });
+
+    limparBtn.addEventListener('click', () => {
+        limparBuscaCompleta();
+    });
+
+    // acionar busca com Enter nos inputs
+    const inputs = [dataInput, arquivoInput, correlationInput];
+    inputs.forEach(input => {
+        input.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                executarBusca();
+            }
+        });
+    });
+
+    // Tema Dark/Light com persistência simples
+    const temaBtn = document.getElementById('btn-tema');
+    const body = document.body;
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    let currentTheme = localStorage.getItem('theme');
+    if (currentTheme === 'dark' || (!currentTheme && prefersDark)) {
+        body.classList.add('dark');
+        temaBtn.textContent = '☀️';
+    } else {
+        body.classList.remove('dark');
+        temaBtn.textContent = '🌙';
+    }
+    temaBtn.addEventListener('click', () => {
+        if (body.classList.contains('dark')) {
+            body.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+            temaBtn.textContent = '🌙';
+        } else {
+            body.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+            temaBtn.textContent = '☀️';
+        }
+    });
+
+    // INÍCIO: mensagem inicial e configuração
+    // garantir que o iframe tenha tratamento de erro amigável (navegador bloqueia mixed content? dominio interno)
+    // por ser http, o iframe pode sofrer restrições se a pagina for https, mas o contexto interno da finnet geralmente resolve.
+    // Caso precise, apresentamos mensagem de erro de carregamento.
+    iframe.onerror = () => {
+        console.warn("Erro ao carregar iframe. Verifique conectividade com servidor interno.");
+        if (activeServerIndex !== -1 && currentServersData[activeServerIndex]) {
+            // exibe no lugar da empty state
+            const errorMsg = document.createElement('div');
+            errorMsg.className = 'empty-state';
+            errorMsg.style.display = 'flex';
+            errorMsg.innerHTML = `<span>⚠️</span><p>Falha ao carregar o log de ${currentServersData[activeServerIndex]?.serverName}.<br>Verifique acesso a rede interna ou se o endpoint está disponível.</p>`;
+            const parent = iframe.parentNode;
+            const existingError = parent.querySelector('.iframe-error-msg');
+            if(existingError) existingError.remove();
+            errorMsg.classList.add('iframe-error-msg');
+            iframe.style.display = 'none';
+            parent.appendChild(errorMsg);
+            setTimeout(() => {
+                if(errorMsg.parentNode) errorMsg.remove();
+                iframe.style.display = 'block';
+            }, 3000);
+        }
+    };
+
+    // ao carregar iframe com sucesso, remover possíveis mensagens de erro
+    iframe.onload = () => {
+        const parent = iframe.parentNode;
+        const errorDiv = parent.querySelector('.iframe-error-msg');
+        if (errorDiv) errorDiv.remove();
+        iframe.style.display = 'block';
+        emptyStateDiv.style.display = 'none';
+    };
+    
+    // pequena melhoria: se o usuário tentar buscar novamente sem preencher um dos campos, alert já existe.
+    // Adicionalmente, para garantir comportamento "sem abas novas" e atualização do iframe, garantimos que não usamos window.open.
+    // O antigo código abria 5 abas, agora apenas um iframe gerenciado com abas virtuais.
+    console.log("✅ Buscador de Logs Moderno - Interface Unificada");
+</script>
+</body>
+</html>
